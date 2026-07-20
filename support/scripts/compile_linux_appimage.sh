@@ -1,39 +1,18 @@
-# REQUIREMENTS
-# (1) For Flutter: sudo apt install curl clang cmake libgtk-3-dev ninja-build
-#     Project specific: sudo apt install libayatana-appindicator3-dev
-# (2) For AppImage:
-#     sudo apt install libfuse2
-#     Download from https://github.com/AppImageCrafters/appimage-builder/releases
-#     then sudo chmod +x appimage-builder-1.1.0-x86_64.AppImage && sudo mv appimage-builder-1.1.0-x86_64.AppImage /usr/local/bin/appimage-builder
+#!/usr/bin/env bash
+set -euo pipefail
 
-# UNCOMMENT THESE LINES TO BUILD FROM LATEST COMMIT
-# git reset --hard origin/main
-# git pull
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$repo_root/app"
 
-cd ..
-rm -rf /tmp/build
-cp localsend /tmp/build -r
-pushd /tmp/build
+fvm flutter clean
+fvm flutter pub get
+fvm dart run build_runner build --delete-conflicting-outputs
+fvm flutter build linux --release
 
-git submodule update --init
-alias flutter='submodules/flutter/bin/flutter'
-
-flutter clean
-flutter pub get
-flutter pub run build_runner build -d
-flutter build linux
-
-rm -rf AppDir
-rm -rf appimage-build
-
+rm -rf AppDir appimage-build
 mkdir AppDir
-cp -r build/linux/x64/release/bundle/* AppDir
-appimage-builder
-sudo chmod +x LocalSend-latest-x86_64.AppImage
-
-rm -rf AppDir
-rm -rf appimage-build
-
-popd
-cd localsend
-cp /tmp/build/LocalSend-latest-x86_64.AppImage .
+cp -r build/linux/x64/release/bundle/. AppDir/
+cp assets/img/logo-512.png AppDir/lansend.png
+appimage-builder --recipe ../support/build/appimage/AppImageBuilder_x86_64.yml
+chmod +x LANSend-latest-x86_64.AppImage
+mv LANSend-latest-x86_64.AppImage "$repo_root/"

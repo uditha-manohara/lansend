@@ -1,15 +1,19 @@
 import 'dart:io' show Directory, Platform;
 
 import 'package:flutter/foundation.dart';
+import 'package:lansend_app/config/brand.dart';
 import 'package:path_provider/path_provider.dart' as path;
 
 Future<String> getDefaultDestinationDirectory() async {
+  final String baseDirectory;
   switch (defaultTargetPlatform) {
     case TargetPlatform.android:
       final dir = await path.getDownloadsDirectory();
-      return dir?.path ?? '/storage/emulated/0/Download';
+      baseDirectory = dir?.path ?? '/storage/emulated/0/Download';
+      break;
     case TargetPlatform.iOS:
-      return (await path.getApplicationDocumentsDirectory()).path;
+      baseDirectory = (await path.getApplicationDocumentsDirectory()).path;
+      break;
     case TargetPlatform.linux:
     case TargetPlatform.macOS:
     case TargetPlatform.windows:
@@ -28,7 +32,18 @@ Future<String> getDefaultDestinationDirectory() async {
           }
         }
       }
-      return downloadDir.path.replaceAll('\\', '/');
+      baseDirectory = downloadDir.path;
+      break;
+  }
+
+  final normalizedBase = baseDirectory.replaceAll('\\', '/');
+  final destination = '$normalizedBase/${LANSendBrand.defaultDownloadFolder}';
+  try {
+    await Directory(destination).create(recursive: true);
+    return destination;
+  } catch (_) {
+    // Preserve receiving capability on restricted/scoped-storage platforms.
+    return normalizedBase;
   }
 }
 

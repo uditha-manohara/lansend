@@ -1,11 +1,11 @@
 {
-  "name": "localsend_app",
-  "short_name": "localsend_app",
+  "name": "LANSend by Neziora",
+  "short_name": "LANSend",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0175C2",
-  "theme_color": "#0175C2",
-  "description": "A new Flutter project.",
+  "background_color": "#07040D",
+  "theme_color": "#7C3AED",
+  "description": "Fast, private sharing across your local network.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

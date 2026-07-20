@@ -1,22 +1,22 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/persistence/receive_history_entry.dart';
-import 'package:localsend_app/pages/receive_page.dart';
-import 'package:localsend_app/provider/receive_history_provider.dart';
-import 'package:localsend_app/provider/settings_provider.dart';
-import 'package:localsend_app/util/file_size_helper.dart';
-import 'package:localsend_app/util/native/directories.dart';
-import 'package:localsend_app/util/native/open_file.dart';
-import 'package:localsend_app/util/native/open_folder.dart';
-import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/widget/custom_basic_appbar.dart';
-import 'package:localsend_app/widget/dialogs/file_info_dialog.dart';
-import 'package:localsend_app/widget/dialogs/history_clear_dialog.dart';
-import 'package:localsend_app/widget/file_thumbnail.dart';
-import 'package:localsend_app/widget/responsive_list_view.dart';
+import 'package:lansend_app/config/theme.dart';
+import 'package:lansend_app/gen/strings.g.dart';
+import 'package:lansend_app/model/persistence/receive_history_entry.dart';
+import 'package:lansend_app/pages/receive_page.dart';
+import 'package:lansend_app/provider/receive_history_provider.dart';
+import 'package:lansend_app/provider/settings_provider.dart';
+import 'package:lansend_app/util/file_size_helper.dart';
+import 'package:lansend_app/util/native/directories.dart';
+import 'package:lansend_app/util/native/open_file.dart';
+import 'package:lansend_app/util/native/open_folder.dart';
+import 'package:lansend_app/util/native/platform_check.dart';
+import 'package:lansend_app/widget/custom_basic_appbar.dart';
+import 'package:lansend_app/widget/dialogs/file_info_dialog.dart';
+import 'package:lansend_app/widget/dialogs/history_clear_dialog.dart';
+import 'package:lansend_app/widget/file_thumbnail.dart';
+import 'package:lansend_app/widget/responsive_list_view.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/session_status.dart';
 import 'package:path/path.dart' as path;
@@ -44,7 +44,9 @@ const _optionsAll = _EntryOption.values;
 final _optionsWithoutOpen = [_EntryOption.info, _EntryOption.delete];
 
 class ReceiveHistoryPage extends StatelessWidget {
-  const ReceiveHistoryPage({super.key});
+  final bool embedded;
+
+  const ReceiveHistoryPage({this.embedded = false, super.key});
 
   Future<void> _openFile(
     BuildContext context,
@@ -65,10 +67,35 @@ class ReceiveHistoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = context.watch(receiveHistoryProvider);
     return Scaffold(
-      appBar: basicLocalSendAppbar(t.receiveHistoryPage.title),
+      backgroundColor: embedded ? Colors.transparent : null,
+      appBar: embedded ? null : basicLANSendAppbar(t.receiveHistoryPage.title),
       body: ResponsiveListView(
-        padding: const EdgeInsets.symmetric(vertical: 20),
+        maxWidth: 1000,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        tabletPadding: const EdgeInsets.fromLTRB(16, 8, 20, 30),
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 6, 15, 20),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Activity', style: Theme.of(context).textTheme.headlineMedium),
+                      const SizedBox(height: 4),
+                      Text(
+                        entries.isEmpty
+                            ? 'Transfers you receive will appear here.'
+                            : '${entries.length} ${entries.length == 1 ? 'received item' : 'received items'}',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -116,8 +143,23 @@ class ReceiveHistoryPage extends StatelessWidget {
           const SizedBox(height: 20),
           if (entries.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 100),
-              child: Center(child: Text(t.receiveHistoryPage.empty, style: Theme.of(context).textTheme.headlineMedium)),
+              padding: const EdgeInsets.only(top: 70),
+              child: Column(
+                children: [
+                  Container(
+                    width: 86,
+                    height: 86,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
+                    ),
+                    child: Icon(Icons.inbox_outlined, size: 40, color: Theme.of(context).colorScheme.primary),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(t.receiveHistoryPage.empty, style: Theme.of(context).textTheme.headlineSmall),
+                ],
+              ),
             )
           else
             ...entries.map((entry) {

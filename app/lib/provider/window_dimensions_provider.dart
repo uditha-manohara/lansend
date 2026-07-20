@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:localsend_app/provider/persistence_provider.dart';
+import 'package:lansend_app/provider/persistence_provider.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
@@ -19,7 +19,7 @@ final windowDimensionProvider = Provider<WindowDimensionsController>((ref) {
 });
 
 const Size _minimalSize = Size(400, 500);
-const Size _defaultSize = Size(900, 600);
+const Size _defaultSize = Size(1040, 700);
 
 class WindowDimensionsController {
   final PersistenceService _service;

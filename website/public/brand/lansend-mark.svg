@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 768 768" role="img" aria-labelledby="title">
+  <title id="title">LANSend connection mark</title>
+  <defs>
+    <linearGradient id="signal" x1="170" y1="120" x2="625" y2="650" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C4B5FD"/><stop offset=".48" stop-color="#7C3AED"/><stop offset="1" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <path d="M196 152V474C196 539 249 592 314 592H598" fill="none" stroke="url(#signal)" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="130" y="86" width="132" height="132" rx="42" fill="#0D0914" stroke="#C4B5FD" stroke-width="17"/>
+  <circle cx="196" cy="152" r="22" fill="#F8F7FC"/>
+  <rect x="532" y="526" width="132" height="132" rx="42" fill="#0D0914" stroke="#A855F7" stroke-width="17"/>
+  <circle cx="598" cy="592" r="22" fill="#F8F7FC"/>
+  <path d="M360 468L448 522L360 576V534H302V510H360V468Z" fill="#F8F7FC"/>
+</svg>

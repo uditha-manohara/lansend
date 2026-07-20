@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:localsend_app/pages/home_page.dart';
-import 'package:localsend_app/pages/home_page_controller.dart';
-import 'package:localsend_app/util/native/file_picker.dart';
-import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/widget/watcher/window_watcher.dart';
+import 'package:lansend_app/pages/home_page.dart';
+import 'package:lansend_app/pages/home_page_controller.dart';
+import 'package:lansend_app/util/native/file_picker.dart';
+import 'package:lansend_app/util/native/platform_check.dart';
+import 'package:lansend_app/widget/watcher/window_watcher.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 

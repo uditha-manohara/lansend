@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-const _methodChannel = MethodChannel('org.localsend.localsend_app/localsend');
+const _methodChannel = MethodChannel('com.neziora.lansend/lansend');
 
 /// Opens [uri] for reading and returns an owned Linux file descriptor.
 ///

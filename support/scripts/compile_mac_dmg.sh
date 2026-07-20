@@ -1,53 +1,36 @@
-# UNCOMMENT THESE LINES TO BUILD FROM LATEST COMMIT
-# git reset --hard origin/main
-# git pull
+#!/usr/bin/env bash
+set -euo pipefail
 
-cd app
+: "${LANSEND_SIGN_ID:?Set LANSEND_SIGN_ID to a Neziora-owned Developer ID Application identity}"
+: "${LANSEND_APPLE_ID:?Set LANSEND_APPLE_ID for notarization}"
+: "${LANSEND_APP_PASSWORD:?Set LANSEND_APP_PASSWORD to an app-specific password}"
+: "${LANSEND_TEAM_ID:?Set LANSEND_TEAM_ID to the Neziora Apple team ID}"
+
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$repo_root/app"
+
 fvm flutter clean
 fvm flutter pub get
-fvm flutter build macos
+fvm flutter build macos --release
 
-# sign the app
-echo
-echo "Signing the app..."
-echo
-SIGN_ID="Developer ID Application: Tien Do Nam (3W7H4PYMCV)"
-codesign --deep --force --verbose --options runtime --entitlements macos/Runner/Release.entitlements --sign "$SIGN_ID" build/macos/Build/Products/Release/LocalSend.app
+app_path="build/macos/Build/Products/Release/LANSend.app"
+codesign --deep --force --verbose --options runtime \
+  --entitlements macos/Runner/Release.entitlements \
+  --sign "$LANSEND_SIGN_ID" "$app_path"
 
-# create dmg
-# brew install create-dmg
-echo
-echo "Creating dmg..."
-echo
-rm -f LocalSend.dmg
+rm -f LANSend.dmg
 create-dmg \
-  --volname "LocalSend" \
+  --volname "LANSend" \
   --window-size 500 300 \
   --background "../support/build/dmg/background.png" \
-  --icon LocalSend.app 130 110 \
+  --icon LANSend.app 130 110 \
   --app-drop-link 360 110 \
-  LocalSend.dmg \
-  build/macos/Build/Products/Release/LocalSend.app
+  LANSend.dmg \
+  "$app_path"
 
-# sign the dmg
-echo
-echo "Signing the dmg..."
-echo
-codesign --force --verbose --sign "$SIGN_ID" LocalSend.dmg
-
-# send to apple for notarization
-DEV_EMAIL=example@example.com
-APP_PASSWORD=abcd-efgh-ijkl-mnop
-TEAM_ID=3W7H4PYMCV
-
-echo
-echo "Sending to apple for notarization..."
-echo
-xcrun notarytool submit LocalSend.dmg --wait --apple-id $DEV_EMAIL --password "$APP_PASSWORD" --team-id "$TEAM_ID"
-
-# download notarization result and apply to the dmg
-echo
-echo "Run stapler..."
-echo
-xcrun stapler staple LocalSend.dmg
-cd ..
+codesign --force --verbose --sign "$LANSEND_SIGN_ID" LANSend.dmg
+xcrun notarytool submit LANSend.dmg --wait \
+  --apple-id "$LANSEND_APPLE_ID" \
+  --password "$LANSEND_APP_PASSWORD" \
+  --team-id "$LANSEND_TEAM_ID"
+xcrun stapler staple LANSend.dmg

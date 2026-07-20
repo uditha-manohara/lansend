@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="LANSend by Neziora on a light background">
+  <rect width="1200" height="360" rx="48" fill="#F8F7FC"/>
+  <rect x="40" y="60" width="240" height="240" rx="64" fill="#07040D" stroke="#DED6E7" stroke-width="2"/>
+  <defs><linearGradient id="g" x1="82" y1="70" x2="250" y2="275"><stop stop-color="#C4B5FD"/><stop offset=".5" stop-color="#6D28D9"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs>
+  <path d="M103 117V207C103 235 125 257 153 257H225" fill="none" stroke="url(#g)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="83" y="97" width="40" height="40" rx="12" fill="#0D0914" stroke="#C4B5FD" stroke-width="7"/><circle cx="103" cy="117" r="6" fill="#F8F7FC"/>
+  <rect x="205" y="237" width="40" height="40" rx="12" fill="#0D0914" stroke="#A855F7" stroke-width="7"/><circle cx="225" cy="257" r="6" fill="#F8F7FC"/>
+  <text x="330" y="201" fill="#160D20" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="112" font-weight="720" letter-spacing="-4">LANSend</text>
+  <text x="338" y="256" fill="#62596C" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" font-weight="600" letter-spacing="7">BY NEZIORA</text>
+</svg>

@@ -42,7 +42,7 @@ class TranslationsGu extends Translations with BaseTranslations<AppLocale, Trans
   @override
   String get locale => 'અંગ્રેજી';
   @override
-  String get appName => 'LocalSend';
+  String get appName => 'LANSend';
   @override
   late final _Translations$general$gu general = _Translations$general$gu._(_root);
   @override
@@ -654,7 +654,7 @@ class _Translations$tray$gu extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'LocalSend બંધ કરો';
+  String get close => 'LANSend બંધ કરો';
   @override
   String get closeWindows => 'બહાર નિકડો';
 }
@@ -766,7 +766,7 @@ class _Translations$networkInterfacesPage$gu extends Translations$networkInterfa
   String get title => 'નેટવર્ક ઇન્ટરફેસ';
   @override
   String get info =>
-      'ડિફૌલ્ટ રૂપે, LocalSend બધા ઉપલબ્ધ નેટવર્ક ઇન્ટરફેસ વાપરશે. તમે અહી નજોયતા નેટવર્ક ને કાઢી શકો છો. બદલાવ જોયા માટે તમને સર્વર ને ફરી ચાલુ કરવું પડસે.';
+      'ડિફૌલ્ટ રૂપે, LANSend બધા ઉપલબ્ધ નેટવર્ક ઇન્ટરફેસ વાપરશે. તમે અહી નજોયતા નેટવર્ક ને કાઢી શકો છો. બદલાવ જોયા માટે તમને સર્વર ને ફરી ચાલુ કરવું પડસે.';
 }
 
 // Path: receiveTab.infoBox
@@ -886,7 +886,7 @@ class _Translations$settingsTab$general$gu extends Translations$settingsTab$gene
   @override
   String get saveWindowPlacementWindows => 'બહાર નીકળ્યા પછી વિન્ડો ની જગ્યા સાચવો';
   @override
-  String get showInContextMenu => 'કૉટેક્સ્ટ મેન્યુ માં LocalSend દેખાડો';
+  String get showInContextMenu => 'કૉટેક્સ્ટ મેન્યુ માં LANSend દેખાડો';
 }
 
 // Path: settingsTab.receive
@@ -1393,7 +1393,7 @@ class _Translations$dialogs$sendModeHelp$gu extends Translations$dialogs$sendMod
   @override
   String get multiple => 'ફાઈલોને ઘણા પ્રાપ્તકર્તાઓને મોકલવામાં આવે છે. પસંદગી સાફ કરવામાં આવશે નહીં.';
   @override
-  String get link => 'જે પ્રાપ્તકર્તાઓ પાસે LocalSend સ્થાપિત નથી તેઓ તેમના બ્રાઉઝરમાં લિંક ખોલીને પસંદ કરેલી ફાઈલો ડાઉનલોડ કરી શકે છે.';
+  String get link => 'જે પ્રાપ્તકર્તાઓ પાસે LANSend સ્થાપિત નથી તેઓ તેમના બ્રાઉઝરમાં લિંક ખોલીને પસંદ કરેલી ફાઈલો ડાઉનલોડ કરી શકે છે.';
 }
 
 // Path: dialogs.zoom

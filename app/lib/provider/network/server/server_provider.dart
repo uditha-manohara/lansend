@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:localsend_app/model/cross_file.dart';
-import 'package:localsend_app/model/state/server/server_state.dart';
-import 'package:localsend_app/provider/network/server/controller/receive_controller.dart';
-import 'package:localsend_app/provider/network/server/controller/send_controller.dart';
-import 'package:localsend_app/provider/network/server/server_utils.dart';
-import 'package:localsend_app/provider/security_provider.dart';
-import 'package:localsend_app/provider/settings_provider.dart';
-import 'package:localsend_app/util/alias_generator.dart';
-import 'package:localsend_app/util/simple_server.dart';
-import 'package:localsend_isolates/constants.dart';
+import 'package:lansend_app/config/brand.dart';
+import 'package:lansend_app/model/cross_file.dart';
+import 'package:lansend_app/model/state/server/server_state.dart';
+import 'package:lansend_app/provider/network/server/controller/receive_controller.dart';
+import 'package:lansend_app/provider/network/server/controller/send_controller.dart';
+import 'package:lansend_app/provider/network/server/server_utils.dart';
+import 'package:lansend_app/provider/security_provider.dart';
+import 'package:lansend_app/provider/settings_provider.dart';
+import 'package:lansend_app/util/alias_generator.dart';
+import 'package:lansend_app/util/simple_server.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/dto/multicast_dto.dart';
 import 'package:logging/logging.dart';
@@ -101,7 +101,7 @@ class ServerService extends Notifier<ServerState?> {
     }
 
     if (port < 0 || port > 65535) {
-      port = defaultPort;
+      port = LANSendBrand.defaultTransferPort;
     }
 
     final router = SimpleServerRouteBuilder();

@@ -1,0 +1,17 @@
+{
+  "name": "LANSend by Neziora",
+  "short_name": "LANSend",
+  "description": "Fast, private sharing across your local network.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#07040D",
+  "theme_color": "#7C3AED",
+  "icons": [
+    {
+      "src": "brand/lansend-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

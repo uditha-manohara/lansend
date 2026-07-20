@@ -1,42 +1,30 @@
-import 'package:bitsdojo_window/bitsdojo_window.dart';
-import 'package:collection/collection.dart';
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/send_mode.dart';
-import 'package:localsend_app/pages/selected_files_page.dart';
-import 'package:localsend_app/pages/tabs/send_tab_vm.dart';
-import 'package:localsend_app/pages/troubleshoot_page.dart';
-import 'package:localsend_app/provider/animation_provider.dart';
-import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
-import 'package:localsend_app/provider/network/scan_facade.dart';
-import 'package:localsend_app/provider/network/send_provider.dart';
-import 'package:localsend_app/provider/progress_provider.dart';
-import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
-import 'package:localsend_app/provider/settings_provider.dart';
-import 'package:localsend_app/util/favorites.dart';
-import 'package:localsend_app/util/file_size_helper.dart';
-import 'package:localsend_app/util/native/file_picker.dart';
-import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/widget/big_button.dart';
-import 'package:localsend_app/widget/custom_icon_button.dart';
-import 'package:localsend_app/widget/dialogs/add_file_dialog.dart';
-import 'package:localsend_app/widget/dialogs/send_mode_help_dialog.dart';
-import 'package:localsend_app/widget/file_thumbnail.dart';
-import 'package:localsend_app/widget/list_tile/device_list_tile.dart';
-import 'package:localsend_app/widget/list_tile/device_placeholder_list_tile.dart';
-import 'package:localsend_app/widget/opacity_slideshow.dart';
-import 'package:localsend_app/widget/responsive_builder.dart';
-import 'package:localsend_app/widget/responsive_list_view.dart';
-import 'package:localsend_app/widget/responsive_wrap_view.dart';
-import 'package:localsend_app/widget/rotating_widget.dart';
+import 'package:lansend_app/config/theme.dart';
+import 'package:lansend_app/model/send_mode.dart';
+import 'package:lansend_app/pages/selected_files_page.dart';
+import 'package:lansend_app/pages/tabs/send_tab_vm.dart';
+import 'package:lansend_app/pages/troubleshoot_page.dart';
+import 'package:lansend_app/provider/animation_provider.dart';
+import 'package:lansend_app/provider/network/nearby_devices_provider.dart';
+import 'package:lansend_app/provider/network/scan_facade.dart';
+import 'package:lansend_app/provider/selection/selected_sending_files_provider.dart';
+import 'package:lansend_app/provider/settings_provider.dart';
+import 'package:lansend_app/util/device_type_ext.dart';
+import 'package:lansend_app/util/favorites.dart';
+import 'package:lansend_app/util/file_size_helper.dart';
+import 'package:lansend_app/util/native/file_picker.dart';
+import 'package:lansend_app/widget/dialogs/add_file_dialog.dart';
+import 'package:lansend_app/widget/file_thumbnail.dart';
+import 'package:lansend_app/widget/lansend_logo.dart';
+import 'package:lansend_app/widget/lansend_ui.dart';
 import 'package:localsend_isolates/model/device.dart';
-import 'package:localsend_isolates/model/session_status.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 
-const _horizontalPadding = 15.0;
-final _options = FilePickerOption.getOptionsForPlatform();
+final _shareOptions = FilePickerOption.getOptionsForPlatform();
 
 class SendTab extends StatelessWidget {
   const SendTab();
@@ -47,546 +35,728 @@ class SendTab extends StatelessWidget {
       provider: (ref) => sendTabVmProvider,
       init: (context) async => context.global.dispatchAsync(SendTabInitAction(context)), // ignore: discarded_futures
       builder: (context, vm) {
-        final sizingInformation = SizingInformation(MediaQuery.sizeOf(context).width);
-        final buttonWidth = sizingInformation.isDesktop ? BigButton.desktopWidth : BigButton.mobileWidth;
-        final ref = context.ref;
-        return Stack(
-          children: [
-            ResponsiveListView(
-              padding: EdgeInsets.zero,
-              children: [
-                const SizedBox(height: 20),
-                if (vm.selectedFiles.isEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-                    child: Text(
-                      t.sendTab.selection.title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  ResponsiveWrapView(
-                    outerHorizontalPadding: 15,
-                    outerVerticalPadding: 10,
-                    childPadding: 10,
-                    minChildWidth: buttonWidth,
-                    children: _options.map((option) {
-                      return BigButton(
-                        icon: option.icon,
-                        label: option.label,
-                        filled: false,
-                        onTap: () async => ref.global.dispatchAsync(
-                          PickFileAction(
-                            option: option,
-                            context: context,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ] else ...[
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 15, top: 5, bottom: 15),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                t.sendTab.selection.title,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              const Spacer(),
-                              CustomIconButton(
-                                onPressed: () => ref.redux(selectedSendingFilesProvider).dispatch(ClearSelectionAction()),
-                                child: Icon(Icons.close, color: Theme.of(context).colorScheme.secondary),
-                              ),
-                              const SizedBox(width: 5),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Text(t.sendTab.selection.files(files: vm.selectedFiles.length)),
-                          Text(t.sendTab.selection.size(size: vm.selectedFiles.fold(0, (prev, curr) => prev + curr.size).asReadableFileSize)),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            height: defaultThumbnailSize,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: vm.selectedFiles.length,
-                              itemBuilder: (context, index) {
-                                final file = vm.selectedFiles[index];
-                                return Padding(
-                                  padding: const EdgeInsets.only(right: 10),
-                                  child: SmartFileThumbnail.fromCrossFile(file),
-                                );
-                              },
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              TextButton(
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Theme.of(context).colorScheme.onSurface,
-                                ),
-                                onPressed: () async {
-                                  await context.push(() => const SelectedFilesPage());
-                                },
-                                child: Text(t.general.edit),
-                              ),
-                              const SizedBox(width: 15),
-                              ElevatedButton.icon(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Theme.of(context).colorScheme.primary,
-                                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                                ),
-                                onPressed: () async {
-                                  if (_options.length == 1) {
-                                    // open directly
-                                    await ref.global.dispatchAsync(
-                                      PickFileAction(
-                                        option: _options.first,
-                                        context: context,
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  await AddFileDialog.open(
-                                    context: context,
-                                    options: _options,
-                                  );
-                                },
-                                icon: const Icon(Icons.add),
-                                label: Text(t.general.add),
-                              ),
-                              const SizedBox(width: 15),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                Row(
-                  children: [
-                    const SizedBox(width: _horizontalPadding),
-                    Flexible(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Text(t.sendTab.nearbyDevices, style: Theme.of(context).textTheme.titleMedium),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    _ScanButton(
-                      ips: vm.localIps,
-                    ),
-                    Tooltip(
-                      message: t.sendTab.manualSending,
-                      child: CustomIconButton(
-                        onPressed: () async => vm.onTapAddress(context),
-                        child: const Icon(Icons.ads_click),
-                      ),
-                    ),
-                    Tooltip(
-                      message: t.dialogs.favoriteDialog.title,
-                      child: CustomIconButton(
-                        onPressed: () async => await vm.onTapFavorite(context),
-                        child: const Icon(Icons.favorite),
-                      ),
-                    ),
-                    _SendModeButton(
-                      onSelect: (mode) async => vm.onTapSendMode(context, mode),
-                    ),
-                  ],
-                ),
-                if (vm.nearbyDevices.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
-                    child: Opacity(
-                      opacity: 0.3,
-                      child: DevicePlaceholderListTile(),
-                    ),
-                  ),
-                ...vm.nearbyDevices.map((device) {
-                  final favoriteEntry = vm.favoriteDevices.findDevice(device);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
-                    child: Hero(
-                      tag: 'device-${device.ip}',
-                      child: vm.sendMode == SendMode.multiple
-                          ? _MultiSendDeviceListTile(
-                              device: device,
-                              isFavorite: favoriteEntry != null,
-                              nameOverride: favoriteEntry?.alias,
-                              vm: vm,
-                            )
-                          : DeviceListTile(
-                              device: device,
-                              isFavorite: favoriteEntry != null,
-                              nameOverride: favoriteEntry?.alias,
-                              onFavoriteTap: () async => await vm.onToggleFavorite(context, device),
-                              onTap: () async => await vm.onTapDevice(context, device),
-                            ),
-                    ),
-                  );
-                }),
-                const SizedBox(height: 10),
-                Center(
-                  child: TextButton(
-                    onPressed: () async {
-                      await context.push(() => const TroubleshootPage());
-                    },
-                    child: Text(t.troubleshootPage.title),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-                  child: Consumer(
-                    builder: (context, ref) {
-                      final animations = ref.watch(animationProvider);
-                      return OpacitySlideshow(
-                        durationMillis: 6000,
-                        running: animations,
-                        children: [
-                          Text(
-                            t.sendTab.help,
-                            style: const TextStyle(color: Colors.grey),
-                            textAlign: TextAlign.center,
-                          ),
-                          if (checkPlatformCanReceiveShareIntent())
-                            Text(
-                              t.sendTab.shareIntentInfo,
-                              style: const TextStyle(color: Colors.grey),
-                              textAlign: TextAlign.center,
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 50),
-              ],
+        final deviceList = vm.nearbyDevices.toList(growable: false);
+        final settings = context.watch(settingsProvider);
+        final scanning = context.ref.watch(
+          nearbyDevicesProvider.select((state) => state.runningFavoriteScan || state.runningIps.isNotEmpty),
+        );
+
+        Future<void> openShareShelf() async {
+          await showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            showDragHandle: true,
+            builder: (sheetContext) => SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.viewInsetsOf(sheetContext).bottom + 16),
+                child: SingleChildScrollView(child: _ShareShelf(vm: vm)),
+              ),
             ),
-            // make the top draggable on Desktop
-            checkPlatform([TargetPlatform.macOS])
-                ? SizedBox(height: 50, child: MoveWindow())
-                : SizedBox(
-                    height: 0,
-                    width: 0,
+          );
+        }
+
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 720;
+            final compactHeader = !wide || constraints.maxHeight < 430;
+            final horizontalPadding = wide ? 26.0 : 12.0;
+
+            return Padding(
+              padding: EdgeInsets.fromLTRB(horizontalPadding, 14, horizontalPadding, 14),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1180),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _NearbyHeading(
+                        compact: compactHeader,
+                        deviceCount: deviceList.length,
+                        scanning: scanning,
+                        onScan: () async {
+                          context.redux(nearbyDevicesProvider).dispatch(ClearFoundDevicesAction());
+                          await context.global.dispatchAsync(StartSmartScan(forceLegacy: true));
+                        },
+                        onSavedDevices: () async => vm.onTapFavorite(context),
+                        onOtherDevice: () async => vm.onTapAddress(context),
+                        onHelp: () async => context.push(() => const TroubleshootPage()),
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: wide
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Expanded(
+                                    child: _RadarSurface(
+                                      devices: deviceList,
+                                      alias: settings.alias,
+                                      scanning: scanning,
+                                      vm: vm,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  SizedBox(width: 310, child: _ShareShelf(vm: vm)),
+                                ],
+                              )
+                            : Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: _RadarSurface(
+                                      devices: deviceList,
+                                      alias: settings.alias,
+                                      scanning: scanning,
+                                      vm: vm,
+                                      showEmptyHint: false,
+                                    ),
+                                  ),
+                                  Positioned(
+                                    right: 14,
+                                    bottom: 14,
+                                    child: FilledButton.icon(
+                                      onPressed: openShareShelf,
+                                      icon: Icon(vm.selectedFiles.isEmpty ? Icons.add_rounded : Icons.check_rounded),
+                                      label: Text(
+                                        vm.selectedFiles.isEmpty
+                                            ? 'Choose items'
+                                            : '${vm.selectedFiles.length} ${vm.selectedFiles.length == 1 ? 'item' : 'items'} ready',
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ],
                   ),
-          ],
+                ),
+              ),
+            );
+          },
         );
       },
     );
   }
 }
 
-/// A button that opens a popup menu to select [T].
-/// This is used for the scan button and the send mode button.
-class _CircularPopupButton<T> extends StatelessWidget {
-  final String tooltip;
-  final PopupMenuItemBuilder<T> itemBuilder;
-  final PopupMenuItemSelected<T>? onSelected;
-  final Widget child;
+class _NearbyHeading extends StatelessWidget {
+  final bool compact;
+  final int deviceCount;
+  final bool scanning;
+  final Future<void> Function() onScan;
+  final Future<void> Function() onSavedDevices;
+  final Future<void> Function() onOtherDevice;
+  final Future<void> Function() onHelp;
 
-  const _CircularPopupButton({
-    required this.tooltip,
-    required this.onSelected,
-    required this.itemBuilder,
-    required this.child,
-    super.key,
+  const _NearbyHeading({
+    required this.compact,
+    required this.deviceCount,
+    required this.scanning,
+    required this.onScan,
+    required this.onSavedDevices,
+    required this.onOtherDevice,
+    required this.onHelp,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(9999),
-      child: Material(
-        type: MaterialType.transparency,
-        child: DividerTheme(
-          data: DividerThemeData(
-            color: Theme.of(context).brightness == Brightness.light ? Colors.teal.shade100 : Colors.grey.shade700,
+    final countLabel = scanning
+        ? 'Looking nearby…'
+        : deviceCount == 0
+        ? 'Looking for devices'
+        : '$deviceCount ${deviceCount == 1 ? 'device' : 'devices'} ready';
+
+    if (compact) {
+      return Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Nearby', style: Theme.of(context).textTheme.titleLarge),
+                Text(countLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
           ),
-          child: PopupMenuButton(
-            offset: const Offset(0, 40),
-            onSelected: onSelected,
-            tooltip: tooltip,
-            itemBuilder: itemBuilder,
-            child: child,
+          IconButton(
+            tooltip: 'Scan again',
+            onPressed: scanning ? null : onScan,
+            icon: scanning
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.refresh_rounded),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The scan button that uses [_CircularPopupButton].
-class _ScanButton extends StatelessWidget {
-  final List<String> ips;
-
-  const _ScanButton({
-    required this.ips,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final (scanningFavorites, scanningIps) = context.ref.watch(nearbyDevicesProvider.select((s) => (s.runningFavoriteScan, s.runningIps)));
-    final animations = context.ref.watch(animationProvider);
-
-    final spinning = (scanningFavorites || scanningIps.isNotEmpty) && animations;
-    final iconColor = !animations && scanningIps.isNotEmpty ? Theme.of(context).colorScheme.warning : null;
-
-    if (ips.length <= StartSmartScan.maxInterfaces) {
-      return Tooltip(
-        message: t.sendTab.scan,
-        child: RotatingWidget(
-          duration: const Duration(seconds: 2),
-          spinning: spinning,
-          reverse: true,
-          child: CustomIconButton(
-            onPressed: () async {
-              context.redux(nearbyDevicesProvider).dispatch(ClearFoundDevicesAction());
-              await context.global.dispatchAsync(StartSmartScan(forceLegacy: true));
-            },
-            child: Icon(Icons.sync, color: iconColor),
-          ),
-        ),
+          IconButton(tooltip: 'Saved devices', onPressed: onSavedDevices, icon: const Icon(Icons.bookmark_outline_rounded)),
+          IconButton(tooltip: 'Other device', onPressed: onOtherDevice, icon: const Icon(Icons.add_link_rounded)),
+          IconButton(tooltip: 'Help', onPressed: onHelp, icon: const Icon(Icons.help_outline_rounded)),
+        ],
       );
     }
 
-    return _CircularPopupButton(
-      tooltip: t.sendTab.scan,
-      onSelected: (ip) async {
-        context.redux(nearbyDevicesProvider).dispatch(ClearFoundDevicesAction());
-        await context.global.dispatchAsync(StartLegacySubnetScan(subnets: [ip]));
-      },
-      itemBuilder: (_) {
-        return [
-          ...ips.map(
-            (ip) => PopupMenuItem(
-              value: ip,
-              padding: const EdgeInsets.only(left: 12, right: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _RotatingSyncIcon(ip),
-                  const SizedBox(width: 10),
-                  Text(ip),
-                ],
-              ),
-            ),
-          ),
-        ];
-      },
-      child: RotatingWidget(
-        duration: const Duration(seconds: 2),
-        spinning: spinning,
-        reverse: true,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(Icons.sync, color: iconColor),
-        ),
-      ),
-    );
-  }
-}
-
-/// A separate widget, so it gets the latest data from provider.
-class _RotatingSyncIcon extends StatelessWidget {
-  final String ip;
-
-  const _RotatingSyncIcon(this.ip);
-
-  @override
-  Widget build(BuildContext context) {
-    final scanningIps = context.ref.watch(nearbyDevicesProvider.select((s) => s.runningIps));
-    return RotatingWidget(
-      duration: const Duration(seconds: 2),
-      spinning: scanningIps.contains(ip),
-      reverse: true,
-      child: const Icon(Icons.sync),
-    );
-  }
-}
-
-class _SendModeButton extends StatelessWidget {
-  final void Function(SendMode mode) onSelect;
-
-  const _SendModeButton({required this.onSelect});
-
-  @override
-  Widget build(BuildContext context) {
-    return _CircularPopupButton<int>(
-      tooltip: t.sendTab.sendMode,
-      onSelected: (mode) async {
-        switch (mode) {
-          case 0:
-            onSelect(SendMode.single);
-            break;
-          case 1:
-            onSelect(SendMode.multiple);
-            break;
-          case 2:
-            onSelect(SendMode.link);
-            break;
-          case -1:
-            await showDialog(context: context, builder: (_) => const SendModeHelpDialog());
-            break;
-        }
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          value: 0,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      runSpacing: 12,
+      spacing: 10,
+      children: [
+        SizedBox(
+          width: compact ? double.infinity : 330,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Consumer(
-                builder: (context, ref) {
-                  final sendMode = ref.watch(settingsProvider.select((s) => s.sendMode));
-                  return Visibility(
-                    visible: sendMode == SendMode.single,
-                    maintainSize: true,
-                    maintainAnimation: true,
-                    maintainState: true,
-                    child: const Icon(Icons.check_circle),
-                  );
-                },
-              ),
-              const SizedBox(width: 10),
-              Text(t.sendTab.sendModes.single),
+              Text('Nearby', style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 4),
+              Text(countLabel, style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
         ),
-        PopupMenuItem(
-          value: 1,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Consumer(
-                builder: (context, ref) {
-                  final sendMode = ref.watch(settingsProvider.select((s) => s.sendMode));
-                  return Visibility(
-                    visible: sendMode == SendMode.multiple,
-                    maintainSize: true,
-                    maintainAnimation: true,
-                    maintainState: true,
-                    child: const Icon(Icons.check_circle),
-                  );
-                },
-              ),
-              const SizedBox(width: 10),
-              Text(t.sendTab.sendModes.multiple),
-            ],
-          ),
+        if (!compact) const SizedBox(width: 14),
+        OutlinedButton.icon(
+          onPressed: scanning ? null : onScan,
+          icon: scanning
+              ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.refresh_rounded, size: 19),
+          label: const Text('Scan again'),
         ),
-        PopupMenuItem(
-          value: 2,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Visibility(
-                visible: false,
-                maintainSize: true,
-                maintainAnimation: true,
-                maintainState: true,
-                child: Icon(Icons.check_circle),
-              ),
-              const SizedBox(width: 10),
-              Text(t.sendTab.sendModes.link),
-            ],
-          ),
+        TextButton.icon(
+          onPressed: onSavedDevices,
+          icon: const Icon(Icons.bookmark_outline_rounded, size: 19),
+          label: const Text('Saved devices'),
         ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          value: -1,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Directionality(
-                textDirection: TextDirection.ltr,
-                child: Icon(Icons.help),
-              ),
-              const SizedBox(width: 10),
-              Text(t.sendTab.sendModeHelp),
-            ],
-          ),
+        TextButton.icon(
+          onPressed: onOtherDevice,
+          icon: const Icon(Icons.add_link_rounded, size: 19),
+          label: const Text('Other device'),
         ),
+        IconButton(tooltip: 'Help', onPressed: onHelp, icon: const Icon(Icons.help_outline_rounded)),
       ],
-      child: const Padding(
-        padding: EdgeInsets.all(8),
-        child: Icon(Icons.settings),
+    );
+  }
+}
+
+class _RadarSurface extends StatelessWidget {
+  final List<Device> devices;
+  final String alias;
+  final bool scanning;
+  final SendTabVm vm;
+  final bool showEmptyHint;
+
+  const _RadarSurface({
+    required this.devices,
+    required this.alias,
+    required this.scanning,
+    required this.vm,
+    this.showEmptyHint = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final favorites = vm.favoriteDevices;
+    final animations = context.ref.watch(animationProvider);
+    return LANSendPanel(
+      padding: const EdgeInsets.all(10),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return _NearbyRadar(
+            width: constraints.maxWidth,
+            height: constraints.maxHeight,
+            devices: devices,
+            alias: alias,
+            searching: scanning,
+            animate: animations,
+            showEmptyHint: showEmptyHint,
+            isFavorite: (device) => favorites.findDevice(device) != null,
+            displayName: (device) => favorites.findDevice(device)?.alias ?? device.alias,
+            onTap: (device) async {
+              if (vm.sendMode == SendMode.multiple) {
+                await vm.onTapDeviceMultiSend(context, device);
+              } else {
+                await vm.onTapDevice(context, device);
+              }
+            },
+            onFavoriteTap: (device) async => vm.onToggleFavorite(context, device),
+          );
+        },
       ),
     );
   }
 }
 
-/// An advanced list tile which shows the progress of the file transfer.
-class _MultiSendDeviceListTile extends StatelessWidget {
+class _NearbyRadar extends StatefulWidget {
+  final double width;
+  final double height;
+  final List<Device> devices;
+  final String alias;
+  final bool searching;
+  final bool animate;
+  final bool showEmptyHint;
+  final bool Function(Device device) isFavorite;
+  final String Function(Device device) displayName;
+  final Future<void> Function(Device device) onTap;
+  final Future<void> Function(Device device) onFavoriteTap;
+
+  const _NearbyRadar({
+    required this.width,
+    required this.height,
+    required this.devices,
+    required this.alias,
+    required this.searching,
+    required this.animate,
+    required this.showEmptyHint,
+    required this.isFavorite,
+    required this.displayName,
+    required this.onTap,
+    required this.onFavoriteTap,
+  });
+
+  @override
+  State<_NearbyRadar> createState() => _NearbyRadarState();
+}
+
+class _NearbyRadarState extends State<_NearbyRadar> with SingleTickerProviderStateMixin {
+  late final AnimationController _sweep;
+
+  @override
+  void initState() {
+    super.initState();
+    _sweep = AnimationController(vsync: this, duration: const Duration(seconds: 4));
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _NearbyRadar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.searching != widget.searching || oldWidget.animate != widget.animate) {
+      _syncAnimation();
+    }
+  }
+
+  void _syncAnimation() {
+    if (widget.searching && widget.animate) {
+      unawaited(_sweep.repeat());
+    } else {
+      _sweep.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final side = math.min(widget.width, widget.height);
+    final center = Offset(widget.width / 2, widget.height / 2);
+    final radius = side * 0.37;
+    final visible = widget.devices.take(10).toList(growable: false);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(LANSendRadii.card - 5),
+      child: AnimatedBuilder(
+        animation: _sweep,
+        builder: (context, _) {
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _RadarPainter(
+                    color: scheme.primary,
+                    outline: scheme.outline,
+                    sweep: _sweep.value,
+                    searching: widget.searching,
+                  ),
+                ),
+              ),
+              for (var i = 0; i < visible.length; i++)
+                _positionedDevice(
+                  context,
+                  device: visible[i],
+                  index: i,
+                  total: visible.length,
+                  center: center,
+                  radius: radius,
+                ),
+              Positioned(
+                left: center.dx - 54,
+                top: center.dy - 58,
+                child: _LocalNode(alias: widget.alias),
+              ),
+              if (visible.isEmpty && !widget.searching && widget.showEmptyHint)
+                Positioned(
+                  left: 18,
+                  right: 18,
+                  bottom: 24,
+                  child: Text(
+                    'Keep LANSend open on your other device.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              if (widget.devices.length > visible.length)
+                Positioned(
+                  right: 14,
+                  bottom: 12,
+                  child: Text('+${widget.devices.length - visible.length} more', style: Theme.of(context).textTheme.bodySmall),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _positionedDevice(
+    BuildContext context, {
+    required Device device,
+    required int index,
+    required int total,
+    required Offset center,
+    required double radius,
+  }) {
+    final offsetAngle = total == 1 ? -math.pi / 4 : -math.pi / 2;
+    final angle = offsetAngle + (math.pi * 2 * index / math.max(total, 1));
+    final ringFactor = index.isEven ? 1.0 : 0.72;
+    final point = center + Offset(math.cos(angle), math.sin(angle)) * radius * ringFactor;
+    const nodeWidth = 92.0;
+    const nodeHeight = 82.0;
+    final left = (point.dx - nodeWidth / 2).clamp(4.0, widget.width - nodeWidth - 4).toDouble();
+    final top = (point.dy - nodeHeight / 2).clamp(4.0, widget.height - nodeHeight - 4).toDouble();
+
+    return Positioned(
+      left: left,
+      top: top,
+      width: nodeWidth,
+      height: nodeHeight,
+      child: _RadarDeviceNode(
+        device: device,
+        name: widget.displayName(device),
+        favorite: widget.isFavorite(device),
+        onTap: () async => widget.onTap(device),
+        onLongPress: () async => widget.onFavoriteTap(device),
+      ),
+    );
+  }
+}
+
+class _RadarPainter extends CustomPainter {
+  final Color color;
+  final Color outline;
+  final double sweep;
+  final bool searching;
+
+  const _RadarPainter({required this.color, required this.outline, required this.sweep, required this.searching});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = math.min(size.width, size.height) * 0.43;
+    final grid = Paint()
+      ..color = outline.withValues(alpha: 0.58)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+
+    for (final factor in [0.34, 0.67, 1.0]) {
+      canvas.drawCircle(center, radius * factor, grid);
+    }
+    canvas.drawLine(Offset(center.dx - radius, center.dy), Offset(center.dx + radius, center.dy), grid);
+    canvas.drawLine(Offset(center.dx, center.dy - radius), Offset(center.dx, center.dy + radius), grid);
+
+    if (searching) {
+      final angle = sweep * math.pi * 2 - math.pi / 2;
+      final sweepPaint = Paint()
+        ..shader = SweepGradient(
+          startAngle: angle - 0.55,
+          endAngle: angle,
+          colors: [color.withValues(alpha: 0), color.withValues(alpha: 0.18)],
+        ).createShader(Rect.fromCircle(center: center, radius: radius));
+      canvas.drawCircle(center, radius, sweepPaint);
+      canvas.drawLine(
+        center,
+        center + Offset(math.cos(angle), math.sin(angle)) * radius,
+        Paint()
+          ..color = color.withValues(alpha: 0.62)
+          ..strokeWidth = 1.4,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RadarPainter oldDelegate) {
+    return oldDelegate.sweep != sweep || oldDelegate.searching != searching || oldDelegate.color != color || oldDelegate.outline != outline;
+  }
+}
+
+class _LocalNode extends StatelessWidget {
+  final String alias;
+
+  const _LocalNode({required this.alias});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 108,
+      child: Column(
+        children: [
+          Container(
+            width: 76,
+            height: 76,
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              shape: BoxShape.circle,
+              border: Border.all(color: scheme.primary, width: 2),
+              boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: 0.16), blurRadius: 24)],
+            ),
+            child: const LANSendLogo(withText: false, size: 48),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            alias,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+          Text('This device', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10)),
+        ],
+      ),
+    );
+  }
+}
+
+class _RadarDeviceNode extends StatefulWidget {
   final Device device;
-  final bool isFavorite;
-  final String? nameOverride;
+  final String name;
+  final bool favorite;
+  final Future<void> Function() onTap;
+  final Future<void> Function() onLongPress;
+
+  const _RadarDeviceNode({
+    required this.device,
+    required this.name,
+    required this.favorite,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  @override
+  State<_RadarDeviceNode> createState() => _RadarDeviceNodeState();
+}
+
+class _RadarDeviceNodeState extends State<_RadarDeviceNode> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: 'Send to ${widget.name}',
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          onLongPress: widget.onLongPress,
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                width: _hovered ? 54 : 50,
+                height: _hovered ? 54 : 50,
+                decoration: BoxDecoration(
+                  color: _hovered ? scheme.primary : scheme.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _hovered ? scheme.primary : scheme.outline),
+                  boxShadow: _hovered ? [BoxShadow(color: scheme.primary.withValues(alpha: 0.24), blurRadius: 18)] : null,
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(widget.device.deviceType.icon, size: 23, color: _hovered ? scheme.onPrimary : scheme.primary),
+                    if (widget.favorite)
+                      Positioned(
+                        top: 1,
+                        right: 1,
+                        child: Icon(Icons.bookmark_rounded, size: 13, color: _hovered ? scheme.onPrimary : scheme.primary),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                widget.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShareShelf extends StatelessWidget {
   final SendTabVm vm;
 
-  const _MultiSendDeviceListTile({
-    required this.device,
-    required this.isFavorite,
-    required this.nameOverride,
-    required this.vm,
-  });
+  const _ShareShelf({required this.vm});
+
+  @override
+  Widget build(BuildContext context) {
+    return LANSendPanel(
+      emphasized: vm.selectedFiles.isNotEmpty,
+      padding: const EdgeInsets.all(20),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: vm.selectedFiles.isEmpty ? const _EmptyShareShelf() : _ReadyShareShelf(vm: vm),
+      ),
+    );
+  }
+}
+
+class _EmptyShareShelf extends StatelessWidget {
+  const _EmptyShareShelf();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey('empty-share-shelf'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('What would you like to send?', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 7),
+        Text('Choose something, then tap a device on the radar.', style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 14),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisExtent: 50,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+          ),
+          itemCount: _shareOptions.length,
+          itemBuilder: (context, index) {
+            final option = _shareOptions[index];
+            return OutlinedButton.icon(
+              onPressed: () async => context.global.dispatchAsync(PickFileAction(option: option, context: context)),
+              icon: Icon(option.icon, size: 19),
+              label: Text(option.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        Text('You can also drop files anywhere in this window.', style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
+}
+
+class _ReadyShareShelf extends StatelessWidget {
+  final SendTabVm vm;
+
+  const _ReadyShareShelf({required this.vm});
 
   @override
   Widget build(BuildContext context) {
     final ref = context.ref;
-    final session = ref.watch(sendProvider).values.firstWhereOrNull((s) => s.target.ip == device.ip);
-    final double? progress;
-    if (session != null) {
-      final files = session.files.values.where((f) => f.token != null);
-      final progressNotifier = ref.watch(progressProvider);
-      final currBytes = files.fold<int>(
-        0,
-        (prev, curr) => prev + ((progressNotifier.getProgress(sessionId: session.sessionId, fileId: curr.file.id) * curr.file.size).round()),
-      );
-      final totalBytes = files.fold<int>(0, (prev, curr) => prev + curr.file.size);
-      progress = totalBytes == 0 ? 0 : currBytes / totalBytes;
-    } else {
-      progress = null;
-    }
-    return DeviceListTile(
-      device: device,
-      info: session?.status.humanString,
-      progress: progress,
-      isFavorite: isFavorite,
-      nameOverride: nameOverride,
-      onFavoriteTap: device.ip == null ? null : () async => await vm.onToggleFavorite(context, device),
-      onTap: () async => await vm.onTapDeviceMultiSend(context, device),
+    final totalSize = vm.selectedFiles.fold<int>(0, (total, file) => total + file.size);
+    return Column(
+      key: const ValueKey('ready-share-shelf'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text('Ready to send', style: Theme.of(context).textTheme.titleLarge)),
+            IconButton(
+              tooltip: 'Clear',
+              onPressed: () => ref.redux(selectedSendingFilesProvider).dispatch(ClearSelectionAction()),
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ],
+        ),
+        Text(
+          '${vm.selectedFiles.length} ${vm.selectedFiles.length == 1 ? 'item' : 'items'} · ${totalSize.asReadableFileSize}',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: defaultThumbnailSize,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: math.min(vm.selectedFiles.length, 5),
+            separatorBuilder: (context, index) => const SizedBox(width: 8),
+            itemBuilder: (context, index) => SmartFileThumbnail.fromCrossFile(vm.selectedFiles[index]),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () async {
+                  if (_shareOptions.length == 1) {
+                    await ref.global.dispatchAsync(PickFileAction(option: _shareOptions.first, context: context));
+                  } else {
+                    await AddFileDialog.open(context: context, options: _shareOptions);
+                  }
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add more'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: () async => context.push(() => const SelectedFilesPage()),
+              child: const Text('Review'),
+            ),
+          ],
+        ),
+        const Divider(height: 18),
+        _SendStyleControl(vm: vm),
+      ],
     );
   }
 }
 
-extension on SessionStatus {
-  String? get humanString {
-    switch (this) {
-      case SessionStatus.waiting:
-        return t.sendPage.waiting;
-      case SessionStatus.recipientBusy:
-        return t.sendPage.busy;
-      case SessionStatus.declined:
-        return t.sendPage.rejected;
-      case SessionStatus.tooManyAttempts:
-        return t.sendPage.tooManyAttempts;
-      case SessionStatus.sending:
-        return null;
-      case SessionStatus.finished:
-        return t.general.finished;
-      case SessionStatus.finishedWithErrors:
-        return t.progressPage.total.title.finishedError;
-      case SessionStatus.canceledBySender:
-        return t.progressPage.total.title.canceledSender;
-      case SessionStatus.canceledByReceiver:
-        return t.progressPage.total.title.canceledReceiver;
-    }
+class _SendStyleControl extends StatelessWidget {
+  final SendTabVm vm;
+
+  const _SendStyleControl({required this.vm});
+
+  @override
+  Widget build(BuildContext context) {
+    final currentLabel = switch (vm.sendMode) {
+      SendMode.single => 'One device',
+      SendMode.multiple => 'Several devices',
+      SendMode.link => 'Share a link',
+    };
+    return PopupMenuButton<SendMode>(
+      onSelected: (mode) async => vm.onTapSendMode(context, mode),
+      itemBuilder: (context) => const [
+        PopupMenuItem(value: SendMode.single, child: Text('Send to one device')),
+        PopupMenuItem(value: SendMode.multiple, child: Text('Send to several devices')),
+        PopupMenuItem(value: SendMode.link, child: Text('Share with a link')),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.people_outline_rounded, size: 19),
+            const SizedBox(width: 9),
+            Expanded(child: Text(currentLabel)),
+            const Icon(Icons.expand_more_rounded, size: 19),
+          ],
+        ),
+      ),
+    );
   }
 }

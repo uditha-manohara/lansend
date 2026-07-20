@@ -1,9 +1,13 @@
-# UNCOMMENT THESE LINES TO BUILD FROM LATEST COMMIT
-# git reset --hard origin/main
-# git pull
+#!/usr/bin/env bash
+set -euo pipefail
 
-cd app
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$repo_root/app"
+
 fvm flutter clean
 fvm flutter pub get
-fvm flutter build macos
-cd ..
+fvm dart run build_runner build --delete-conflicting-outputs
+fvm dart run slang
+fvm flutter build macos --release
+
+echo "Built LANSend.app for App Store signing. Archive and sign with Neziora-owned Xcode credentials."

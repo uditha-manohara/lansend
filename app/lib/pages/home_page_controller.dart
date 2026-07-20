@@ -1,5 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:localsend_app/pages/home_page.dart';
+import 'package:lansend_app/pages/home_page.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 class HomePageVm {
@@ -23,7 +25,7 @@ class HomePageController extends ReduxNotifier<HomePageVm> {
   HomePageVm init() {
     return HomePageVm(
       controller: PageController(),
-      currentTab: HomeTab.receive,
+      currentTab: HomeTab.send,
       changeTab: (tab) => redux.dispatch(ChangeTabAction(tab)),
     );
   }
@@ -36,7 +38,13 @@ class ChangeTabAction extends ReduxAction<HomePageController, HomePageVm> {
 
   @override
   HomePageVm reduce() {
-    state.controller.jumpToPage(tab.index);
+    unawaited(
+      state.controller.animateToPage(
+        tab.index,
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      ),
+    );
     return HomePageVm(
       controller: state.controller,
       currentTab: tab,

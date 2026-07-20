@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/widget/responsive_builder.dart';
+import 'package:lansend_app/widget/responsive_builder.dart';
 
 class BigButton extends StatelessWidget {
-  static const double desktopWidth = 100.0;
-  static const double mobileWidth = 90.0;
+  static const double desktopWidth = 130.0;
+  static const double mobileWidth = 105.0;
 
   final IconData icon;
   final String label;
@@ -25,27 +24,53 @@ class BigButton extends StatelessWidget {
     final buttonWidth = sizingInformation.isDesktop ? desktopWidth : mobileWidth;
     return SizedBox(
       width: buttonWidth,
-      height: 65.0,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: filled ? colorScheme.primary : colorScheme.secondaryContainerIfDark,
-          foregroundColor: filled ? colorScheme.onPrimary : colorScheme.onSecondaryContainerIfDark,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          padding: EdgeInsets.only(left: 2, right: 2, top: 10 + desktopPaddingFix, bottom: 8 + desktopPaddingFix),
-        ),
-        onPressed: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Icon(icon),
-            FittedBox(
-              alignment: Alignment.bottomCenter,
-              child: Text(label, maxLines: 1),
+      height: 94,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: filled
+                    ? [colorScheme.primary, colorScheme.secondary]
+                    : [
+                        colorScheme.primary.withValues(alpha: 0.12),
+                        colorScheme.tertiary.withValues(alpha: 0.055),
+                      ],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: colorScheme.primary.withValues(alpha: filled ? 0.56 : 0.24)),
             ),
-          ],
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: (filled ? colorScheme.onPrimary : colorScheme.primary).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 21, color: filled ? colorScheme.onPrimary : colorScheme.primary),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: filled ? colorScheme.onPrimary : colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

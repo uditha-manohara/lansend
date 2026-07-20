@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">LANSend — Send anything. Stay local.</title>
+  <desc id="desc">LANSend product preview by Neziora Softwares.</desc>
+  <defs>
+    <radialGradient id="glow" cx="75%" cy="40%" r="60%"><stop stop-color="#7C3AED" stop-opacity=".35"/><stop offset="1" stop-color="#07040D" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g" x1="760" y1="140" x2="1050" y2="480"><stop stop-color="#C4B5FD"/><stop offset=".5" stop-color="#7C3AED"/><stop offset="1" stop-color="#A855F7"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#07040D"/><rect width="1200" height="630" fill="url(#glow)"/>
+  <text x="80" y="150" fill="#C4B5FD" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="5">LANSend BY NEZIORA</text>
+  <text x="80" y="265" fill="#F8F7FC" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="74" font-weight="750">Send anything.</text>
+  <text x="80" y="350" fill="#F8F7FC" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="74" font-weight="750">Stay local.</text>
+  <text x="84" y="425" fill="#AAA2B5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="29">Fast, private sharing across your local network.</text>
+  <rect x="770" y="110" width="350" height="350" rx="92" fill="#0D0914" stroke="#352A42" stroke-width="3"/>
+  <path d="M862 196V330C862 372 896 406 938 406H1031" fill="none" stroke="url(#g)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="825" y="159" width="74" height="74" rx="23" fill="#07040D" stroke="#C4B5FD" stroke-width="10"/><circle cx="862" cy="196" r="11" fill="#F8F7FC"/>
+  <rect x="994" y="369" width="74" height="74" rx="23" fill="#07040D" stroke="#A855F7" stroke-width="10"/><circle cx="1031" cy="406" r="11" fill="#F8F7FC"/>
+  <text x="80" y="555" fill="#746D7D" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22">No account  •  No cloud upload  •  Cross-platform  •  Open source</text>
+</svg>

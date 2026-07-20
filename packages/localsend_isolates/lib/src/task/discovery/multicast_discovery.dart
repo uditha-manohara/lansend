@@ -44,7 +44,7 @@ class MulticastService {
         whitelist: syncState.networkWhitelist,
         blacklist: syncState.networkBlacklist,
         multicastGroup: syncState.multicastGroup,
-        port: syncState.port,
+        port: defaultPort,
       );
       for (final socket in sockets) {
         socket.socket.listen((_) {
@@ -60,7 +60,7 @@ class MulticastService {
             }
 
             final ip = datagram.address.address;
-            final peer = dto.toDevice(ip, syncState.port, syncState.protocol == ProtocolType.https);
+            final peer = dto.toDevice(ip, defaultPort, syncState.protocol == ProtocolType.https);
             streamController.add(peer);
             if ((dto.announcement == true || dto.announce == true) && syncState.serverRunning) {
               // only respond when server is running
@@ -72,7 +72,7 @@ class MulticastService {
           }
         });
         _logger.info(
-          'Bind UDP multicast port (ip: ${socket.interface.addresses.map((a) => a.address).toList()}, group: ${syncState.multicastGroup}, port: ${syncState.port})',
+          'Bind UDP multicast port (ip: ${socket.interface.addresses.map((a) => a.address).toList()}, group: ${syncState.multicastGroup}, port: $defaultPort)',
         );
       }
 
@@ -117,7 +117,7 @@ class MulticastService {
       _logger.info('Announce via UDP');
       for (final socket in sockets) {
         try {
-          socket.socket.send(dto, InternetAddress(syncState.multicastGroup), syncState.port);
+          socket.socket.send(dto, InternetAddress(syncState.multicastGroup), defaultPort);
           socket.socket.close();
         } catch (e) {
           _logger.warning('Could not send multicast message', e);
@@ -151,7 +151,7 @@ class MulticastService {
       final dto = _getMulticastDto(announcement: false);
       for (final socket in sockets) {
         try {
-          socket.socket.send(dto, InternetAddress(syncState.multicastGroup), syncState.port);
+          socket.socket.send(dto, InternetAddress(syncState.multicastGroup), defaultPort);
           socket.socket.close();
         } catch (e) {
           _logger.warning('Could not send multicast message', e);

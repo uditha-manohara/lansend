@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">LANSend app icon</title>
+  <desc id="desc">A violet geometric L joins two nearby device nodes inside a midnight squircle.</desc>
+  <defs>
+    <linearGradient id="tile" x1="120" y1="80" x2="900" y2="940" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#171020"/>
+      <stop offset="1" stop-color="#07040D"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="302" y1="252" x2="733" y2="735" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C4B5FD"/>
+      <stop offset="0.46" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#A855F7"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+  <rect x="48" y="48" width="928" height="928" rx="224" fill="url(#tile)"/>
+  <rect x="49" y="49" width="926" height="926" rx="223" fill="none" stroke="#352A42" stroke-width="2"/>
+  <path d="M326 274V655C326 712 372 758 429 758H704" fill="none" stroke="#7C3AED" stroke-width="112" stroke-linecap="round" stroke-linejoin="round" opacity=".2" filter="url(#glow)"/>
+  <path d="M326 274V655C326 712 372 758 429 758H704" fill="none" stroke="url(#signal)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="250" y="198" width="152" height="152" rx="48" fill="#0D0914" stroke="#C4B5FD" stroke-width="20"/>
+  <circle cx="326" cy="274" r="26" fill="#F8F7FC"/>
+  <rect x="630" y="684" width="152" height="152" rx="48" fill="#0D0914" stroke="#A855F7" stroke-width="20"/>
+  <circle cx="706" cy="760" r="26" fill="#F8F7FC"/>
+  <path d="M489 623L578 678L489 733V690H428V666H489V623Z" fill="#F8F7FC"/>
+</svg>

@@ -1,9 +1,10 @@
-display_name: LocalSend
-package_name: localsend
+display_name: LANSend
+package_name: lansend
 maintainer:
-  name: Tienisto
-  email: dev.tien.donam@gmail.com
+  name: Neziora Softwares
 co_authors:
+  - name: Tienisto
+    email: dev.tien.donam@gmail.com
   - name: TheGB0077
     email: gb.lima.dev@gmail.com
 priority: optional
@@ -22,7 +23,7 @@ dependencies:
   - xdg-user-dirs
 
 postinstall_scripts:
-  - echo "Installed Localsend successfully"
+  - echo "Installed LANSend successfully"
 postuninstall_scripts:
   - echo "Sorry to see you go :("
 
@@ -31,7 +32,7 @@ keywords:
   - LAN
   - Files
 
-generic_name: An open source cross-platform alternative to AirDrop
+generic_name: Private local network file sharing
 
 categories:
   - GTK

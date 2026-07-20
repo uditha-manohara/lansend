@@ -1,9 +1,8 @@
-display_name: LocalSend
-packager: Tienisto
-packagerEmail: dev.tien.donam@gmail.com
-url: https://localsend.org
+display_name: LANSend
+packager: Neziora Softwares
+url: ""
 buildArch: x86_64
-license: MIT
+license: Apache-2.0
 
 icon: assets/img/logo-512.png
 
@@ -16,8 +15,8 @@ keywords:
   - LAN
   - Files
 
-generic_name: An open source cross-platform alternative to AirDrop
-summary: Share files easily with LocalSend
+generic_name: Private local network file sharing
+summary: Fast, private sharing across your local network
 group: Applications/Utilities
 
 categories:

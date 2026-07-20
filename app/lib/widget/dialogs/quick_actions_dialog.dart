@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:lansend_app/config/theme.dart';
+import 'package:lansend_app/gen/strings.g.dart';
+import 'package:lansend_app/provider/selection/selected_receiving_files_provider.dart';
+import 'package:lansend_app/widget/labeled_checkbox.dart';
 import 'package:legalize/legalize.dart';
-import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/provider/selection/selected_receiving_files_provider.dart';
-import 'package:localsend_app/widget/labeled_checkbox.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 import 'package:uuid/uuid.dart';

@@ -4,20 +4,21 @@ import 'dart:io';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/persistence/color_mode.dart';
-import 'package:localsend_app/model/persistence/favorite_device.dart';
-import 'package:localsend_app/model/persistence/receive_history_entry.dart';
-import 'package:localsend_app/model/send_mode.dart';
-import 'package:localsend_app/provider/window_dimensions_provider.dart';
-import 'package:localsend_app/util/alias_generator.dart';
-import 'package:localsend_app/util/native/autostart_helper.dart';
-import 'package:localsend_app/util/native/context_menu_helper.dart';
-import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/util/security_helper.dart';
-import 'package:localsend_app/util/shared_preferences/shared_preferences_file.dart';
-import 'package:localsend_app/util/shared_preferences/shared_preferences_portable.dart';
-import 'package:localsend_app/util/ui/animations_status.dart';
+import 'package:lansend_app/config/brand.dart';
+import 'package:lansend_app/gen/strings.g.dart';
+import 'package:lansend_app/model/persistence/color_mode.dart';
+import 'package:lansend_app/model/persistence/favorite_device.dart';
+import 'package:lansend_app/model/persistence/receive_history_entry.dart';
+import 'package:lansend_app/model/send_mode.dart';
+import 'package:lansend_app/provider/window_dimensions_provider.dart';
+import 'package:lansend_app/util/alias_generator.dart';
+import 'package:lansend_app/util/native/autostart_helper.dart';
+import 'package:lansend_app/util/native/context_menu_helper.dart';
+import 'package:lansend_app/util/native/platform_check.dart';
+import 'package:lansend_app/util/security_helper.dart';
+import 'package:lansend_app/util/shared_preferences/shared_preferences_file.dart';
+import 'package:lansend_app/util/shared_preferences/shared_preferences_portable.dart';
+import 'package:lansend_app/util/ui/animations_status.dart';
 import 'package:localsend_isolates/constants.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/stored_security_context.dart';
@@ -33,12 +34,7 @@ final _logger = Logger('PersistenceService');
 
 String get _windowsFile {
   final appData = Platform.environment['APPDATA'];
-  return '$appData\\LocalSend\\settings.json';
-}
-
-String get _windowsLegacyFile {
-  final appData = Platform.environment['APPDATA'];
-  return '$appData\\org.localsend\\localsend_app\\shared_preferences.json';
+  return '$appData\\LANSend\\settings.json';
 }
 
 // Version of the storage
@@ -108,30 +104,24 @@ class PersistenceService {
     SharedPreferences prefs;
 
     final portableStore = SharedPreferencesPortable();
-    bool usingLegacyStore = false;
     if (checkPlatform(const [TargetPlatform.windows, TargetPlatform.linux, TargetPlatform.macOS]) && portableStore.exists()) {
       _logger.info('Using portable settings.');
       SharedPreferencesStorePlatform.instance = portableStore;
     } else if (defaultTargetPlatform == TargetPlatform.windows) {
-      final legacyStore = SharedPreferencesFile(filePath: _windowsLegacyFile);
-      if (legacyStore.exists()) {
-        _logger.info('Using legacy settings. Will migrate in the next step.');
-        SharedPreferencesStorePlatform.instance = legacyStore;
-        usingLegacyStore = true;
-      } else {
-        SharedPreferencesStorePlatform.instance = SharedPreferencesFile(filePath: _windowsFile);
-      }
+      // LANSend owns an independent settings store. Importing LocalSend's
+      // settings would also import its single-instance token and certificate.
+      SharedPreferencesStorePlatform.instance = SharedPreferencesFile(filePath: _windowsFile);
     }
 
     final bool isFirstAppStart;
     final existingVersion = (await SharedPreferencesStorePlatform.instance.getAll())['flutter.$_version'] as int?;
     _logger.info('Existing version: $existingVersion');
-    if (existingVersion == null && !usingLegacyStore) {
+    if (existingVersion == null) {
       isFirstAppStart = true;
       await SharedPreferencesStorePlatform.instance.setValue('Int', 'flutter.$_version', _latestVersion);
     } else {
       isFirstAppStart = false;
-      final fromVersion = existingVersion ?? 1;
+      final fromVersion = existingVersion;
       if (fromVersion < _latestVersion) {
         await _runMigrations(fromVersion);
       }
@@ -178,13 +168,13 @@ class PersistenceService {
     }
 
     if (prefs.getString(_colorKey) == null) {
-      await _initColorSetting(prefs, supportsDynamicColors);
+      await _initColorSetting(prefs);
     } else {
       // fix when device does not support dynamic colors
       final supported = supportsDynamicColors ? ColorMode.values : ColorMode.values.where((e) => e != ColorMode.system);
       final colorMode = supported.firstWhereOrNull((color) => color.name == prefs.getString(_colorKey));
       if (colorMode == null) {
-        await _initColorSetting(prefs, supportsDynamicColors);
+        await _initColorSetting(prefs);
       }
     }
 
@@ -201,11 +191,10 @@ class PersistenceService {
     return PersistenceService._(prefs, isFirstAppStart);
   }
 
-  static Future<void> _initColorSetting(SharedPreferences prefs, bool supportsDynamicColors) async {
-    await prefs.setString(
-      _colorKey,
-      checkPlatform([TargetPlatform.android]) && supportsDynamicColors ? ColorMode.system.name : ColorMode.localsend.name,
-    );
+  static Future<void> _initColorSetting(SharedPreferences prefs) async {
+    // New LANSend installations default to the centralized midnight-purple
+    // palette. System dynamic colors remain available as an explicit option.
+    await prefs.setString(_colorKey, ColorMode.localsend.name);
   }
 
   bool isPortableMode() {
@@ -282,9 +271,9 @@ class PersistenceService {
   ThemeMode getTheme() {
     final value = _prefs.getString(_themeKey);
     if (value == null) {
-      return ThemeMode.system;
+      return ThemeMode.dark;
     }
-    return ThemeMode.values.firstWhereOrNull((theme) => theme.name == value) ?? ThemeMode.system;
+    return ThemeMode.values.firstWhereOrNull((theme) => theme.name == value) ?? ThemeMode.dark;
   }
 
   Future<void> setTheme(ThemeMode theme) async {
@@ -320,7 +309,7 @@ class PersistenceService {
   }
 
   int getPort() {
-    return _prefs.getInt(_portKey) ?? defaultPort;
+    return _prefs.getInt(_portKey) ?? LANSendBrand.defaultTransferPort;
   }
 
   Future<void> setPort(int port) async {

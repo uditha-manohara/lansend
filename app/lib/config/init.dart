@@ -8,35 +8,35 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
-import 'package:localsend_app/config/refena.dart';
-import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/pages/home_page.dart';
-import 'package:localsend_app/pages/home_page_controller.dart';
-import 'package:localsend_app/provider/animation_provider.dart';
-import 'package:localsend_app/provider/app_arguments_provider.dart';
-import 'package:localsend_app/provider/device_info_provider.dart';
-import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
-import 'package:localsend_app/provider/network/server/server_provider.dart';
-import 'package:localsend_app/provider/network/webrtc/signaling_provider.dart';
-import 'package:localsend_app/provider/persistence_provider.dart';
+import 'package:lansend_app/config/refena.dart';
+import 'package:lansend_app/config/theme.dart';
+import 'package:lansend_app/pages/home_page.dart';
+import 'package:lansend_app/pages/home_page_controller.dart';
+import 'package:lansend_app/provider/animation_provider.dart';
+import 'package:lansend_app/provider/app_arguments_provider.dart';
+import 'package:lansend_app/provider/device_info_provider.dart';
+import 'package:lansend_app/provider/network/nearby_devices_provider.dart';
+import 'package:lansend_app/provider/network/server/server_provider.dart';
+import 'package:lansend_app/provider/network/webrtc/signaling_provider.dart';
+import 'package:lansend_app/provider/persistence_provider.dart';
 // [FOSS_REMOVE_START]
-import 'package:localsend_app/provider/purchase_provider.dart';
+import 'package:lansend_app/provider/purchase_provider.dart';
 // [FOSS_REMOVE_END]
-import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
-import 'package:localsend_app/provider/settings_provider.dart';
-import 'package:localsend_app/provider/tv_provider.dart';
-import 'package:localsend_app/provider/window_dimensions_provider.dart';
-import 'package:localsend_app/util/i18n.dart';
-import 'package:localsend_app/util/native/autostart_helper.dart';
-import 'package:localsend_app/util/native/cache_helper.dart';
-import 'package:localsend_app/util/native/context_menu_helper.dart';
-import 'package:localsend_app/util/native/cross_file_converters.dart';
-import 'package:localsend_app/util/native/device_info_helper.dart';
-import 'package:localsend_app/util/native/macos_channel.dart';
-import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/util/native/tray_helper.dart';
-import 'package:localsend_app/util/ui/dynamic_colors.dart';
-import 'package:localsend_app/util/ui/snackbar.dart';
+import 'package:lansend_app/provider/selection/selected_sending_files_provider.dart';
+import 'package:lansend_app/provider/settings_provider.dart';
+import 'package:lansend_app/provider/tv_provider.dart';
+import 'package:lansend_app/provider/window_dimensions_provider.dart';
+import 'package:lansend_app/util/i18n.dart';
+import 'package:lansend_app/util/native/autostart_helper.dart';
+import 'package:lansend_app/util/native/cache_helper.dart';
+import 'package:lansend_app/util/native/context_menu_helper.dart';
+import 'package:lansend_app/util/native/cross_file_converters.dart';
+import 'package:lansend_app/util/native/device_info_helper.dart';
+import 'package:lansend_app/util/native/macos_channel.dart';
+import 'package:lansend_app/util/native/platform_check.dart';
+import 'package:lansend_app/util/native/tray_helper.dart';
+import 'package:lansend_app/util/ui/dynamic_colors.dart';
+import 'package:lansend_app/util/ui/snackbar.dart';
 import 'package:localsend_isolates/api_route_builder.dart';
 import 'package:localsend_isolates/constants.dart';
 import 'package:localsend_isolates/isolate.dart';
@@ -119,14 +119,18 @@ Future<RefenaContainer> preInit(List<String> args) async {
 
     // initialize tray AFTER i18n has been initialized
     try {
-      await initTray();
+      await initTray().timeout(const Duration(seconds: 3));
     } catch (e) {
       _logger.warning('Initializing tray failed: $e');
     }
 
     // initialize size and position
     await WindowManager.instance.ensureInitialized();
-    await WindowDimensionsController(persistenceService).initDimensionsConfiguration();
+    try {
+      await WindowDimensionsController(persistenceService).initDimensionsConfiguration().timeout(const Duration(seconds: 5));
+    } catch (e) {
+      _logger.warning('Initializing window placement failed: $e');
+    }
     if (args.contains(startHiddenFlag)) {
       // keep this app hidden
       startHidden = true;
@@ -187,12 +191,16 @@ Future<RefenaContainer> preInit(List<String> args) async {
     }),
   );
 
-  await container.redux(parentIsolateProvider).dispatchAsync(IsolateSetupAction());
+  // Worker isolates can take noticeably longer to warm up on some Windows
+  // systems. Start them now, but let the first LANSend frame render before
+  // networking waits for them in postInit.
+  _isolateSetupFuture = container.redux(parentIsolateProvider).dispatchAsync(IsolateSetupAction()).then((_) {});
 
   return container;
 }
 
 StreamSubscription? _sharedMediaSubscription;
+Future<void>? _isolateSetupFuture;
 
 /// Will be called when home page has been initialized
 Future<void> postInit(BuildContext context, Ref ref, bool appStart) async {
@@ -204,6 +212,12 @@ Future<void> postInit(BuildContext context, Ref ref, bool appStart) async {
     } catch (e) {
       _logger.warning('Setting high refresh rate failed', e);
     }
+  }
+
+  try {
+    await _isolateSetupFuture;
+  } catch (e) {
+    _logger.warning('Starting background workers failed', e);
   }
 
   try {

@@ -1,35 +1,34 @@
 import 'dart:io';
-import 'dart:ui';
 
-import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/persistence/color_mode.dart';
-import 'package:localsend_app/pages/about/about_page.dart';
-import 'package:localsend_app/pages/changelog_page.dart';
-import 'package:localsend_app/pages/donation/donation_page.dart';
-import 'package:localsend_app/pages/language_page.dart';
-import 'package:localsend_app/pages/settings/network_interfaces_page.dart';
-import 'package:localsend_app/pages/tabs/settings_tab_controller.dart';
-import 'package:localsend_app/provider/settings_provider.dart';
-import 'package:localsend_app/provider/version_provider.dart';
-import 'package:localsend_app/util/alias_generator.dart';
-import 'package:localsend_app/util/device_type_ext.dart';
-import 'package:localsend_app/util/native/macos_channel.dart';
-import 'package:localsend_app/util/native/pick_directory_path.dart';
-import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/widget/custom_dropdown_button.dart';
-import 'package:localsend_app/widget/dialogs/encryption_disabled_notice.dart';
-import 'package:localsend_app/widget/dialogs/pin_dialog.dart';
-import 'package:localsend_app/widget/dialogs/quick_save_from_favorites_notice.dart';
-import 'package:localsend_app/widget/dialogs/quick_save_notice.dart';
-import 'package:localsend_app/widget/dialogs/text_field_tv.dart';
-import 'package:localsend_app/widget/dialogs/text_field_with_actions.dart';
-import 'package:localsend_app/widget/labeled_checkbox.dart';
-import 'package:localsend_app/widget/local_send_logo.dart';
-import 'package:localsend_app/widget/responsive_list_view.dart';
+import 'package:lansend_app/config/brand.dart';
+import 'package:lansend_app/config/theme.dart';
+import 'package:lansend_app/gen/strings.g.dart';
+import 'package:lansend_app/model/persistence/color_mode.dart';
+import 'package:lansend_app/pages/about/about_page.dart';
+import 'package:lansend_app/pages/donation/donation_page.dart';
+import 'package:lansend_app/pages/language_page.dart';
+import 'package:lansend_app/pages/settings/network_interfaces_page.dart';
+import 'package:lansend_app/pages/tabs/settings_tab_controller.dart';
+import 'package:lansend_app/provider/settings_provider.dart';
+import 'package:lansend_app/provider/version_provider.dart';
+import 'package:lansend_app/util/alias_generator.dart';
+import 'package:lansend_app/util/device_type_ext.dart';
+import 'package:lansend_app/util/native/macos_channel.dart';
+import 'package:lansend_app/util/native/pick_directory_path.dart';
+import 'package:lansend_app/util/native/platform_check.dart';
+import 'package:lansend_app/widget/custom_dropdown_button.dart';
+import 'package:lansend_app/widget/dialogs/encryption_disabled_notice.dart';
+import 'package:lansend_app/widget/dialogs/pin_dialog.dart';
+import 'package:lansend_app/widget/dialogs/quick_save_from_favorites_notice.dart';
+import 'package:lansend_app/widget/dialogs/quick_save_notice.dart';
+import 'package:lansend_app/widget/dialogs/text_field_tv.dart';
+import 'package:lansend_app/widget/dialogs/text_field_with_actions.dart';
+import 'package:lansend_app/widget/labeled_checkbox.dart';
+import 'package:lansend_app/widget/lansend_logo.dart';
+import 'package:lansend_app/widget/lansend_ui.dart';
+import 'package:lansend_app/widget/responsive_list_view.dart';
 import 'package:localsend_isolates/constants.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -52,9 +51,21 @@ class SettingsTab extends StatelessWidget {
                 right: MediaQuery.of(context).padding.right,
               ), // So camera or 3-button navigation doesn't interfere on the right, rest is handled
               child: ResponsiveListView(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 40),
+                maxWidth: 900,
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
+                tabletPadding: const EdgeInsets.fromLTRB(18, 8, 22, 30),
                 children: [
-                  SizedBox(height: 30 + MediaQuery.of(context).padding.top),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 6, 4, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(t.settingsTab.title, style: Theme.of(context).textTheme.headlineMedium),
+                        const SizedBox(height: 4),
+                        Text('Make LANSend work the way you like.', style: Theme.of(context).textTheme.bodyMedium),
+                      ],
+                    ),
+                  ),
                   _SettingsSection(
                     title: t.settingsTab.general.title,
                     children: [
@@ -326,16 +337,16 @@ class SettingsTab extends StatelessWidget {
                         ),
                       ),
                       _SettingsEntry(
-                        label: t.settingsTab.network.alias,
+                        label: 'Device name',
                         child: TextFieldWithActions(
-                          name: t.settingsTab.network.alias,
+                          name: 'Device name',
                           controller: vm.aliasController,
                           onChanged: (s) async {
                             await ref.notifier(settingsProvider).setAlias(s);
                           },
                           actions: [
                             Tooltip(
-                              message: t.settingsTab.network.generateRandomAlias,
+                              message: 'Create a LANSend name',
                               child: IconButton(
                                 onPressed: () async {
                                   // Generates random alias
@@ -347,7 +358,7 @@ class SettingsTab extends StatelessWidget {
                                   // Persist the new alias using the settingsProvider
                                   await ref.notifier(settingsProvider).setAlias(newAlias);
                                 },
-                                icon: const Icon(Icons.casino),
+                                icon: const Icon(Icons.refresh_rounded),
                               ),
                             ),
                             Tooltip(
@@ -462,14 +473,14 @@ class SettingsTab extends StatelessWidget {
                           ),
                         ),
                       AnimatedCrossFade(
-                        crossFadeState: vm.settings.port != defaultPort ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                        crossFadeState: vm.settings.port != LANSendBrand.defaultTransferPort ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                         duration: const Duration(milliseconds: 200),
                         alignment: Alignment.topLeft,
                         firstChild: Container(),
                         secondChild: Padding(
                           padding: const EdgeInsets.only(bottom: 15),
                           child: Text(
-                            t.settingsTab.network.portWarning(defaultPort: defaultPort),
+                            t.settingsTab.network.portWarning(defaultPort: LANSendBrand.defaultTransferPort),
                             style: const TextStyle(color: Colors.grey),
                           ),
                         ),
@@ -500,20 +511,30 @@ class SettingsTab extends StatelessWidget {
                           await context.push(() => const AboutPage());
                         },
                       ),
-                      _ButtonEntry(
-                        label: t.settingsTab.other.support,
-                        buttonLabel: t.settingsTab.other.donate,
-                        onTap: () async {
-                          await context.push(() => const DonationPage());
-                        },
-                      ),
+                      if (LANSendBrand.donationsConfigured)
+                        _ButtonEntry(
+                          label: t.settingsTab.other.support,
+                          buttonLabel: t.settingsTab.other.donate,
+                          onTap: () async {
+                            await context.push(() => const DonationPage());
+                          },
+                        ),
                       _ButtonEntry(
                         label: t.settingsTab.other.privacyPolicy,
                         buttonLabel: t.general.open,
                         onTap: () async {
-                          await launchUrl(
-                            Uri.parse('https://localsend.org/privacy'),
-                            mode: LaunchMode.externalApplication,
+                          await showDialog<void>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: Text(t.settingsTab.other.privacyPolicy),
+                              content: const Text(LANSendBrand.privacySummary),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialogContext),
+                                  child: Text(t.general.close),
+                                ),
+                              ],
+                            ),
                           );
                         },
                       ),
@@ -546,8 +567,14 @@ class SettingsTab extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const LocalSendLogo(withText: true),
-                  const SizedBox(height: 5),
+                  const LANSendLogo(withText: false, size: 48),
+                  const SizedBox(height: 10),
+                  const Text(
+                    LANSendBrand.productName,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 3),
                   ref
                       .watch(versionProvider)
                       .maybeWhen(
@@ -557,47 +584,22 @@ class SettingsTab extends StatelessWidget {
                         ),
                         orElse: () => Container(),
                       ),
-                  Text(
-                    '© ${DateTime.now().year} Tien Do Nam',
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    onPressed: () async => launchUrl(
+                      Uri.parse(LANSendBrand.developerPortfolioUrl),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    icon: const Icon(Icons.language_rounded, size: 18),
+                    label: const Text('Developed by Uditha Manohara Prasad'),
+                  ),
+                  const Text(
+                    'Published by Neziora Softwares',
                     textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
-                  Center(
-                    child: TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.onSurface,
-                      ),
-                      onPressed: () async {
-                        await context.push(() => const ChangelogPage());
-                      },
-                      icon: const Icon(Icons.history),
-                      label: Text(t.changelogPage.title),
-                    ),
-                  ),
-                  const SizedBox(height: 80),
+                  const SizedBox(height: 50),
                 ],
-              ),
-            ),
-            // a pseudo appbar that is draggable for the settings page
-            SizedBox(
-              height: 50 + MediaQuery.of(context).padding.top,
-              child: ClipRRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: 20.0,
-                    sigmaY: 20.0,
-                  ),
-                  child: MoveWindow(
-                    child: SafeArea(
-                      child: Container(
-                        alignment: Alignment.center,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: Text(t.settingsTab.title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
               ),
             ),
           ],
@@ -729,17 +731,25 @@ class _SettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: padding,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.only(left: 15, right: 15, top: 15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 10),
-              ...children,
-            ],
-          ),
+      child: LANSendPanel(
+        padding: const EdgeInsets.only(left: 18, right: 18, top: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 10),
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+              ],
+            ),
+            const SizedBox(height: 14),
+            ...children,
+          ],
         ),
       ),
     );

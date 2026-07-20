@@ -1,0 +1,58 @@
+name: Publish release assets
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  publish-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+
+      - name: Setup Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: '1.84.1'
+          override: true
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install app dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Android APK
+        working-directory: app
+        run: flutter build apk --split-per-abi
+
+      - name: Build Windows EXE
+        working-directory: app
+        run: flutter build windows
+
+      - name: Prepare release artifact names
+        run: |
+          mkdir -p dist
+          cp app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk dist/lansend.apk
+          cp app/build/windows/x64/runner/Release/lansend_app.exe dist/lansend.exe
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/lansend.apk
+            dist/lansend.exe

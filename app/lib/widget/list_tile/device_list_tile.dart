@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:localsend_app/util/device_type_ext.dart';
-import 'package:localsend_app/widget/custom_progress_bar.dart';
-import 'package:localsend_app/widget/device_bage.dart';
-import 'package:localsend_app/widget/list_tile/custom_list_tile.dart';
+import 'package:lansend_app/util/device_type_ext.dart';
+import 'package:lansend_app/widget/custom_progress_bar.dart';
+import 'package:lansend_app/widget/device_bage.dart';
+import 'package:lansend_app/widget/list_tile/custom_list_tile.dart';
 import 'package:localsend_isolates/model/device.dart';
 
 class DeviceListTile extends StatelessWidget {
@@ -32,8 +32,24 @@ class DeviceListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final badgeColor = Color.lerp(Theme.of(context).colorScheme.secondaryContainer, Colors.white, 0.3)!;
     return CustomListTile(
-      icon: Icon(device.deviceType.icon, size: 46),
-      title: Text(nameOverride ?? device.alias, style: const TextStyle(fontSize: 20)),
+      icon: Container(
+        width: 54,
+        height: 54,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Theme.of(context).colorScheme.primary.withValues(alpha: 0.22),
+              Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.08),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.28)),
+        ),
+        child: Icon(device.deviceType.icon, size: 27, color: Theme.of(context).colorScheme.primary),
+      ),
+      title: Text(nameOverride ?? device.alias, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
       trailing: onFavoriteTap != null
           ? IconButton(
               icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),

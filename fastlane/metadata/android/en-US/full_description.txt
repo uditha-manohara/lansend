@@ -1,7 +1,7 @@
-LocalSend is an open source app to share files and messages between nearby devices using the local wifi network.
-The communication between devices is entirely end-to-end encrypted via HTTPS.
-No Internet required. No tracking*. No ads.
+LANSend is an open-source app for sharing files, folders, photos, videos, documents, links and text between nearby devices over the same local Wi-Fi or LAN.
 
-Currently, this app is available on Android, iOS, macOS, Windows and Linux. You can find all download options on the official homepage.
+File contents transfer directly between participating devices using the inherited HTTPS-based LocalSend protocol. Normal nearby sharing requires no LANSend account or cloud upload.
 
-*The operating system may still gather usage data.
+LANSend is developed by Uditha Manohara Prasad and published by Neziora Softwares. It is based on the open-source LocalSend project; its original contributors retain attribution for their work.
+
+This source repository targets Android, iOS, macOS, Windows and Linux. Store availability and signed builds vary by platform.

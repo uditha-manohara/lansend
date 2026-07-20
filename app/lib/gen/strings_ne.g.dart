@@ -42,7 +42,7 @@ class TranslationsNe extends Translations with BaseTranslations<AppLocale, Trans
   @override
   String get locale => 'नेपाली';
   @override
-  String get appName => 'LocalSend';
+  String get appName => 'LANSend';
   @override
   late final _Translations$general$ne general = _Translations$general$ne._(_root);
   @override
@@ -352,7 +352,7 @@ class _Translations$receiveOptionsPage$ne extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(LocalSend फोल्डर)';
+  String get appDirectory => '(LANSend फोल्डर)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -421,7 +421,7 @@ class _Translations$webSharePage$ne extends Translations$webSharePage$en {
   @override
   String get encryption => _root.settingsTab.network.encryption;
   @override
-  String get encryptionHint => 'LocalSend एक स्वयंसिग्ध प्रमाणपत्र प्रयोग गर्दछ। तपाईंले ब्राउजरमा यसलाई स्वीकार्नु पर्दछ।';
+  String get encryptionHint => 'LANSend एक स्वयंसिग्ध प्रमाणपत्र प्रयोग गर्दछ। तपाईंले ब्राउजरमा यसलाई स्वीकार्नु पर्दछ।';
   @override
   String pendingRequests({required Object n}) => 'लंबित अनुरोध: ${n}';
   @override
@@ -440,10 +440,10 @@ class _Translations$aboutPage$ne extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'LocalSend को बारेमा';
+  String get title => 'LANSend को बारेमा';
   @override
   List<String> get description => [
-    'LocalSend एउटा नि:शुल्क, खुला स्रोत एप हो जसले तपाईंलाई इन्टरनेट जडानको आवश्यकता बिना नै आफ्नो स्थानीय नेटवर्कमा नजिकैका उपकरणहरूसँग फाइलहरू र सन्देशहरू सुरक्षित रूपमा साझेदारी गर्न अनुमति दिन्छ।',
+    'LANSend एउटा नि:शुल्क, खुला स्रोत एप हो जसले तपाईंलाई इन्टरनेट जडानको आवश्यकता बिना नै आफ्नो स्थानीय नेटवर्कमा नजिकैका उपकरणहरूसँग फाइलहरू र सन्देशहरू सुरक्षित रूपमा साझेदारी गर्न अनुमति दिन्छ।',
     'यो एप एन्ड्रोइड, आईओएस, म्याकओएस, विन्डोज र लिनक्समा उपलब्ध छ। तपाईंले आधिकारिक होमपेजमा सबै डाउनलोड विकल्पहरू फेला पार्न सक्नुहुन्छ।',
   ];
   @override
@@ -620,7 +620,7 @@ class _Translations$tray$ne extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'LocalSend बन्द गर्नुहोस्';
+  String get close => 'LANSend बन्द गर्नुहोस्';
   @override
   String get closeWindows => 'बाहिर निस्कनुहोस्';
 }
@@ -733,7 +733,7 @@ class _Translations$networkInterfacesPage$ne extends Translations$networkInterfa
   String get whitelist => 'श्वेतसूची';
   @override
   String get info =>
-      'पूर्वनिर्धारित रूपमा, LocalSend ले सबै उपलब्ध नेटवर्क इन्टरफेसहरू प्रयोग गर्दछ। तपाईं यहाँ अनावश्यक नेटवर्कहरू बहिष्कार गर्न सक्नुहुन्छ। परिवर्तनहरू लागू गर्न तपाईंले सर्भर पुन: सुरु गर्न आवश्यक छ।';
+      'पूर्वनिर्धारित रूपमा, LANSend ले सबै उपलब्ध नेटवर्क इन्टरफेसहरू प्रयोग गर्दछ। तपाईं यहाँ अनावश्यक नेटवर्कहरू बहिष्कार गर्न सक्नुहुन्छ। परिवर्तनहरू लागू गर्न तपाईंले सर्भर पुन: सुरु गर्न आवश्यक छ।';
 }
 
 // Path: donationPage
@@ -747,7 +747,7 @@ class _Translations$donationPage$ne extends Translations$donationPage$en {
   String get title => 'दान गर्नुहोस्';
   @override
   String get info =>
-      'LocalSend नि:शुल्क, खुला स्रोत र कुनै पनि विज्ञापन बिनाको एप हो। यदि तपाईंलाई एप मनपर्छ भने, तपाईंले दान दिएर विकासलाई समर्थन गर्न सक्नुहुन्छ।';
+      'LANSend नि:शुल्क, खुला स्रोत र कुनै पनि विज्ञापन बिनाको एप हो। यदि तपाईंलाई एप मनपर्छ भने, तपाईंले दान दिएर विकासलाई समर्थन गर्न सक्नुहुन्छ।';
   @override
   String donate({required Object amount}) => '${amount} दान गर्नुहोस्';
   @override
@@ -886,7 +886,7 @@ class _Translations$settingsTab$general$ne extends Translations$settingsTab$gene
   @override
   String get saveWindowPlacementWindows => 'बाहिर निस्किएपछि विन्डोको स्थिति सुरक्षित गर्नुहोस्';
   @override
-  String get showInContextMenu => 'कन्टेक्स्ट मेनुमा LocalSend देखाउनुहोस्';
+  String get showInContextMenu => 'कन्टेक्स्ट मेनुमा LANSend देखाउनुहोस्';
 }
 
 // Path: settingsTab.receive
@@ -986,7 +986,7 @@ class _Translations$settingsTab$other$ne extends Translations$settingsTab$other$
   @override
   String get termsOfUse => 'प्रयोगका सर्तहरू';
   @override
-  String get support => 'LocalSend लाई समर्थन गर्नुहोस्';
+  String get support => 'LANSend लाई समर्थन गर्नुहोस्';
 }
 
 // Path: troubleshootPage.firewall
@@ -1194,7 +1194,7 @@ class _Translations$dialogs$localNetworkUnauthorized$ne extends Translations$dia
   String get title => _root.dialogs.noPermission.title;
   @override
   String get description =>
-      'LocalSend ले स्थानीय नेटवर्क स्क्यान गर्ने अनुमति बिना अन्य उपकरणहरू फेला पार्न सक्दैन। कृपया सेटिङहरूमा यो अनुमति दिनुहोस्।';
+      'LANSend ले स्थानीय नेटवर्क स्क्यान गर्ने अनुमति बिना अन्य उपकरणहरू फेला पार्न सक्दैन। कृपया सेटिङहरूमा यो अनुमति दिनुहोस्।';
   @override
   String get gotoSettings => 'सेटिंग्स';
 }
@@ -1311,7 +1311,7 @@ class _Translations$dialogs$sendModeHelp$ne extends Translations$dialogs$sendMod
   @override
   String get multiple => 'धेरै प्राप्तकर्ताहरूलाई फाइलहरू पठाउँछ। फाइलहरू स्थानान्तरण समाप्त भएपछि चयन खाली गरिने छैन।';
   @override
-  String get link => 'LocalSend इन्स्टल नगरेका प्राप्तकर्ताहरूले आफ्नो ब्राउजरमा लिङ्क खोलेर चयन गरिएका फाइलहरू डाउनलोड गर्न सक्छन्।';
+  String get link => 'LANSend इन्स्टल नगरेका प्राप्तकर्ताहरूले आफ्नो ब्राउजरमा लिङ्क खोलेर चयन गरिएका फाइलहरू डाउनलोड गर्न सक्छन्।';
 }
 
 // Path: dialogs.openFile
